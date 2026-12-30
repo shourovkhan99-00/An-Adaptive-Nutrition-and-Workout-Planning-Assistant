@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Log meal{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Nutrition</div>
+    <h1>Log a meal</h1>
+    <div class="muted">Search for each food you ate, set the amount, and save the meal.</div>
+  </div>
+</div>
+
+<div class="builder" id="builder"
+     data-search-url="{% url 'food_search' %}"
+     data-save-url="{% url 'meal_save' %}"
+     data-csrf="{{ csrf_token }}"
+     data-initial-query="{{ initial_query }}">
+
+  <section class="card">
+    <h2>Find a food</h2>
+    <label for="food-q" class="muted">Search in English or Bengali</label>
+    <input type="search" id="food-q" autocomplete="off" placeholder="e.g. dal, ডাল, ilish, rice">
+    <p class="hint" id="search-count"></p>
+    <div id="results" class="results" aria-live="polite"></div>
+
+    <details style="margin-top:1rem">
+      <summary>Can't find it? Add your own food</summary>
+      <form method="post" action="{% url 'custom_food_add' %}" class="stackform" style="margin-top:.8rem">
+        {% csrf_token %}
+        <div class="form-grid">
+          {% for field in custom_form %}
+            <div class="field">{{ field.label_tag }}{{ field }}{% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}</div>
+          {% endfor %}
+        </div>
+        <div><button class="btn ghost" type="submit">Save food</button></div>
+      </form>
+    </details>
+  </section>
+
+  <aside class="card meal-panel">
+    <div class="row"><h2 style="margin:0">Your meal</h2><span class="pill" id="item-count">0</span></div>
+    <div id="items" class="items"><div class="empty" id="items-empty"></div></div>
+
+    <div class="totals" id="totals">
+      <div><strong id="t-cal">0</strong><span>kcal</span></div>
+      <div><strong id="t-pro">0</strong><span>Protein (g)</span></div>
+      <div><strong id="t-carb">0</strong><span>Carbs (g)</span></div>
+      <div><strong id="t-fat">0</strong><span>Fat (g)</span></div>
+    </div>
+
+    <div class="field"><label for="meal-name">Meal name (optional)</label>
+      <input type="text" id="meal-name" maxlength="120" placeholder="e.g. Lunch at home"></div>
+    <div class="form-grid">
+      <div class="field"><label for="meal-type">Meal type</label>
+        <select id="meal-type">
+          {% for code, label in meal_types %}<option value="{{ code }}" {% if code == default_meal_type %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select></div>
+    </div>
+    <div id="save-error" class="msg error" hidden></div>
+    <button type="button" class="btn" id="save-btn" disabled>Save meal</button>
+  </aside>
+</div>
+
+
+<div class="page-head" id="history" style="margin-top:2rem">
+  <div>
+    <div class="eyebrow">Meal history</div>
+    <h2 style="margin:0">What you ate</h2>
+    <div class="date-nav">
+      <a class="btn ghost small" href="?date={{ prev_day|date:'Y-m-d' }}#history" aria-label="Previous day">←</a>
+      <strong>{% if is_today %}Today · {% endif %}{{ day|date:"l, j F Y" }}</strong>
+      {% if not is_today %}<a class="btn ghost small" href="?date={{ next_day|date:'Y-m-d' }}#history" aria-label="Next day">→</a>
+      <a class="btn ghost small" href="{% url 'meal_log' %}#history">Today</a>{% endif %}
+    </div>
+  </div>
+</div>
+
+
+<section class="grid grid-2">
+  <article class="card">
+    <h2>Daily totals</h2>
+    <div class="big">{{ totals.calories }} <small>/ {{ targets.calories }} kcal</small></div>
+    <div class="bar {% if totals.calories > targets.calories %}over{% endif %}"><span style="width: {{ cal_pct }}%"></span></div>
+    {% for m in macros %}
+      <div class="macro">
+        <div class="row"><span>{{ m.label }}</span><span>{{ m.eaten }} / {{ m.target }} g</span></div>
+        <div class="bar thin"><span style="width: {{ m.pct }}%"></span></div>
+      </div>
+    {% endfor %}
+  </article>
+</section>
+
+<section class="card">
+  <h2>Meal History</h2>
+  {% for entry in meals %}
+    <div class="saved-meal">
+      <div class="row">
+        <h3 style="margin:0">{{ entry.meal.title }}
+          {% if entry.meal.name %}<span class="pill">{{ entry.meal.get_meal_type_display }}</span>{% endif %}</h3>
+        <form method="post" action="{% url 'meal_delete' entry.meal.pk %}" class="inline">{% csrf_token %}
+          <button class="btn danger small" type="submit" aria-label="Delete {{ entry.meal.title }}">Delete meal</button>
+        </form>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Food</th><th class="num">Amount</th><th class="num">kcal</th><th class="num">P</th><th class="num">C</th><th class="num">F</th></tr></thead>
+          <tbody>
+            {% for i in entry.items %}
+            <tr>
+              <td>{{ i.food.name }}{% if i.food.name_bn %}<br><small>{{ i.food.name_bn }}</small>{% endif %}</td>
+              <td class="num">{{ i.grams|floatformat:"-1" }} g</td>
+              <td class="num">{{ i.calories|floatformat:0 }}</td>
+              <td class="num">{{ i.protein|floatformat:0 }}</td>
+              <td class="num">{{ i.carbs|floatformat:0 }}</td>
+              <td class="num">{{ i.fat|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="sum">
+              <td><strong>Total</strong></td><td></td>
+              <td class="num"><strong>{{ entry.totals.calories }}</strong></td>
+              <td class="num"><strong>{{ entry.totals.protein }}</strong></td>
+              <td class="num"><strong>{{ entry.totals.carbs }}</strong></td>
+              <td class="num"><strong>{{ entry.totals.fat }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% empty %}
+    <div class="empty">No meals saved for this day. Use the builder above to log one.</div>
+  {% endfor %}
+</section>
+
+<noscript><div class="msg error">The meal builder needs JavaScript. Please enable it in your browser.</div></noscript>
+<script src="{% static 'js/meal_builder.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{% if first_time %}Set up your profile{% else %}Your profile{% endif %}</h1>
+    <div class="muted">These details drive your calorie target, macros and workout plan.</div>
+  </div>
+</div>
+
+<div class="profile-wrap">
+  <section class="card">
+    <form method="post" class="stackform">
+      {% csrf_token %}
+      <div class="form-grid">
+        {% for field in form %}
+          {% if field.name != "injuries" and field.name != "rest_days" %}
+          <div class="field">
+            {{ field.label_tag }}
+            {{ field }}
+            {{ field.errors }}
+          </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <fieldset class="restrictions" id="rest-days">
+        <legend>Rest Day Selection</legend>
+        <div class="checks">
+          {% for choice in form.rest_days %}
+            <label class="check">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+        {{ form.rest_days.errors }}
+      </fieldset>
+
+      <fieldset class="restrictions">
+        <legend>Restrictions</legend>
+        <p class="hint">{{ form.injuries.label }}</p>
+        <div class="checks">
+          {% for choice in form.injuries %}
+            <label class="check">{{ choice.tag }} <span>{{ choice.choice_label }}</span></label>
+          {% endfor %}
+        </div>
+        {{ form.injuries.errors }}
+      </fieldset>
+
+      <div><button type="submit" class="btn">Save profile</button></div>
+    </form>
+  </section>
+</div>
+{% endblock %}

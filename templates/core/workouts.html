@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Workouts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Workouts</h1>
+    <div class="muted">
+      {{ workout_days_count }} workout day{{ workout_days_count|pluralize }}/week · {{ level_label }} plan
+      {% if rest_names %}· Rest: {{ rest_names }}{% endif %}
+      · <a href="{% url 'profile' %}#rest-days">change rest days</a>
+    </div>
+  </div>
+  <div><span class="pill">{{ adherence.done }} / {{ adherence.planned }} days done this week</span></div>
+</div>
+
+<section class="card">
+  <h2>This week</h2>
+  <div class="weekstrip">
+    {% for d in week_days %}
+      <div class="wk {% if d.is_today %}today{% endif %} {% if not d.muscle %}rest{% endif %} {% if d.done %}done{% endif %}">
+        <div class="d">{{ d.short }}</div>
+        <div>{{ d.date|date:"j" }}</div>
+        <div>{% if d.muscle %}{{ d.muscle }}{% else %}Rest{% endif %}</div>
+        {% if d.done %}<div>✔</div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card" style="margin-top:1rem">
+  <div id="daily-workout">
+    <div class="row">
+      <h2 style="margin:0">Today's workout list</h2>
+      {% if today_muscle %}<span class="pill">{{ today_muscle }} day · {{ done_count }} / {{ total_count }} done</span>{% endif %}
+    </div>
+    {% if today_muscle %}
+      <p class="hint">Today is {{ today_muscle|lower }} day. Showing only {{ today_muscle|lower }} exercises from the {{ level_label|lower }} plan in your <a href="{% url 'profile' %}">Profile</a>. Tick each exercise when you finish it.</p>
+    {% endif %}
+    {% if injuries %}<p class="hint">Marked exercises load your {{ injury_text }}. Skip or swap them if they hurt.</p>{% endif %}
+
+    {% if not today_muscle %}
+      <div class="empty"><strong>Today is your Rest Day</strong><br>Recovery is part of the plan. A light walk is still great.</div>
+      {% if next_muscle %}<p class="hint">Next workout: {{ next_workout_day }} · {{ next_muscle }} day.</p>{% endif %}
+    {% endif %}
+
+    {% for section in today_sections %}
+      <h3 class="muscle-title">{{ section.title }} <small>({{ section.exercises|length }} exercises)</small></h3>
+      {% for item in section.exercises %}
+        <form method="post" action="{% url 'workout_toggle' %}" class="exercise check-row">
+          {% csrf_token %}
+          <input type="hidden" name="exercise" value="{{ item.exercise.pk }}">
+          <input type="hidden" name="next" value="workouts">
+          <label class="wk-check">
+            <input type="checkbox" {% if item.done %}checked{% endif %} onchange="this.form.submit()" aria-label="Mark {{ item.name }} as done">
+            <span>
+              <span class="name">{{ item.name }}</span>
+              <span class="detail-line">{{ item.sets }} sets · {{ item.amount }} · Rest {{ item.rest }}</span>
+              {% if item.warn %}<span class="detail-line warn-text">⚠ Loads your {{ injury_text }}</span>{% endif %}
+            </span>
+          </label>
+          <noscript><button class="btn ghost small" type="submit">{% if item.done %}Undo{% else %}Done{% endif %}</button></noscript>
+        </form>
+      {% endfor %}
+    {% endfor %}
+
+    <div class="row" style="margin-top:1rem">
+      {% if not today_muscle %}
+        <span></span>
+      {% elif all_done %}
+        <span class="pill">✔ All workout done</span>
+      {% else %}
+        <form method="post" action="{% url 'workout_complete_all' %}">{% csrf_token %}
+          <input type="hidden" name="next" value="workouts">
+          <button class="btn" type="submit">✔ All workout done</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="grid grid-2" style="margin-top:1rem">
+  <article class="card">
+    <h2>Recent workouts</h2>
+    {% if recent %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Exercise</th><th class="num">Sets x reps</th><th class="num">Weight</th><th class="num">Min</th><th class="num">≈ kcal</th><th></th></tr></thead>
+          <tbody>
+            {% for w in recent %}
+            <tr>
+              <td>{{ w.date|date:"j M" }}</td>
+              <td>{{ w.exercise.name }}{% if w.notes %}<br><small>{{ w.notes }}</small>{% endif %}</td>
+              <td class="num">{% if w.exercise.is_cardio %}-{% else %}{{ w.sets }} x {{ w.reps }}{% endif %}</td>
+              <td class="num">{% if w.weight_kg %}{{ w.weight_kg|floatformat:"-1" }} kg{% else %}-{% endif %}</td>
+              <td class="num">{% if w.duration_min %}{{ w.duration_min }}{% else %}-{% endif %}</td>
+              <td class="num">{{ w.kcal }}</td>
+              <td class="num">
+                <form method="post" action="{% url 'workout_delete' w.pk %}" class="inline">{% csrf_token %}
+                  <button class="btn danger small" type="submit" aria-label="Remove {{ w.exercise.name }}">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">No workouts logged yet. Tick exercises in today's workout list to get started.</div>
+    {% endif %}
+  </article>
+
+  <article class="card" id="log-form">
+    <h2>Log an exercise</h2>
+    <form method="post" class="stackform">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="field">{{ form.exercise.label_tag }}{{ form.exercise }}{{ form.exercise.errors }}</div>
+      <div class="form-grid">
+        <div class="field">{{ form.date.label_tag }}{{ form.date }}{{ form.date.errors }}</div>
+        <div class="field">{{ form.sets.label_tag }}{{ form.sets }}{{ form.sets.errors }}</div>
+        <div class="field">{{ form.reps.label_tag }}{{ form.reps }}{{ form.reps.errors }}</div>
+        <div class="field">{{ form.weight_kg.label_tag }}{{ form.weight_kg }}{{ form.weight_kg.errors }}</div>
+        <div class="field">{{ form.duration_min.label_tag }}{{ form.duration_min }}{{ form.duration_min.errors }}</div>
+      </div>
+      <div class="field">{{ form.notes.label_tag }}{{ form.notes }}{{ form.notes.errors }}</div>
+      <div><button class="btn" type="submit">Save workout entry</button></div>
+    </form>
+  </article>
+</section>
+{% endblock %}

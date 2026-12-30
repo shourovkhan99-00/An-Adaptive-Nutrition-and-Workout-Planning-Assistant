@@ -1,0 +1,44 @@
+name,name_bn,serving,serving_g,calories,protein_g,carbs_g,fat_g,category,diet,meals
+Paratha,পরোটা,1 piece (80 g),80,260,6,36,10,carb,vegetarian,breakfast
+Muri (puffed rice),মুড়ি,1 cup (14 g),14,56,1,12.5,0.1,carb,vegan,breakfast|snack
+Roti / chapati,রুটি,1 piece (40 g),40,104,3,18,2.5,carb,vegan,breakfast|lunch|dinner
+Chicken curry,মুরগির ঝোল,1 cup (240 g),240,280,24,8,17,protein,any,lunch|dinner
+Fish curry (rui / rohu),রুই মাছের ঝোল,1 piece + gravy (150 g),150,200,22,5,10,protein,any,lunch|dinner
+Egg curry,ডিমের তরকারি,2 eggs + gravy (200 g),200,280,15,8,20,protein,vegetarian,lunch|dinner
+Dal (lentil curry),ডাল,1 cup (200 g),200,230,14,35,4,protein,vegan,lunch|dinner
+Mixed vegetable curry,মিক্স সবজি,1 cup (200 g),200,150,4,16,8,vegetable,vegan,lunch|dinner
+Sauteed spinach (shak),শাক ভাজি,1/2 cup (90 g),90,60,3,4,4,vegetable,vegan,lunch|dinner
+Khichuri,খিচুড়ি,1 cup (250 g),250,300,11,50,6,meal,vegetarian,lunch|dinner
+Chicken biryani,চিকেন বিরিয়ানি,1 plate (300 g),300,490,25,60,16,meal,any,lunch|dinner
+Panta bhat (fermented rice),পান্তা ভাত,1 cup (200 g),200,170,3,38,0.3,carb,vegan,breakfast
+Bhat (boiled rice),ভাত,1 cup (158 g),158,205,4.3,45,0.4,carb,vegan,lunch|dinner
+Chira (flattened rice),চিড়া,40 g dry,40,140,2.5,30,0.5,carb,vegan,breakfast|snack
+Ilish (hilsa) curry,ইলিশ মাছের ঝোল,1 piece + gravy (120 g),120,330,19,4,26,protein,any,lunch|dinner
+"Rui fish, fried",রুই মাছ ভাজা,1 piece (100 g),100,220,22,2,13,protein,any,lunch|dinner
+Small fish (mola) curry,মলা মাছের ঝোল,1/2 cup (100 g),100,120,15,3,5,protein,any,lunch|dinner
+Chingri (prawn) malai curry,চিংড়ি মালাইকারি,1 cup (200 g),200,260,22,6,17,protein,any,lunch|dinner
+Beef bhuna,গরুর ভুনা,1 cup (200 g),200,300,26,5,19,protein,any,lunch|dinner
+Mutton curry,খাসির মাংস,1 cup (200 g),200,320,24,5,23,protein,any,lunch|dinner
+Chicken roast (murgir roast),মুরগির রোস্ট,1 piece (100 g),100,250,22,4,16,protein,any,lunch|dinner
+Chana dal,ছোলার ডাল,1 cup (200 g),200,250,15,38,4,protein,vegan,lunch|dinner
+Aloo bhorta (mashed potato),আলু ভর্তা,1/2 cup (100 g),100,150,2.5,22,6,vegetable,vegan,lunch|dinner
+Begun bhaja (fried eggplant),বেগুন ভাজা,2 slices (80 g),80,120,1.5,8,9,vegetable,vegan,lunch|dinner
+Lau (bottle gourd) curry,লাউয়ের তরকারি,1 cup (200 g),200,90,2,10,5,vegetable,vegan,lunch|dinner
+Korola (bitter gourd) bhaji,করলা ভাজি,1/2 cup (80 g),80,80,2,7,5,vegetable,vegan,lunch|dinner
+Tehari (beef),তেহারি,1 plate (300 g),300,560,26,60,22,meal,any,lunch|dinner
+Morog polao,মোরগ পোলাও,1 plate (300 g),300,520,24,62,18,meal,any,lunch|dinner
+Doi (yogurt),দই,100 g,100,100,4,8,5,dairy,vegetarian,breakfast|lunch|snack
+Mishti doi (sweet yogurt),মিষ্টি দই,100 g,100,150,4,22,5,dairy,vegetarian,snack
+Lassi,লাচ্ছি,1 glass (250 ml),250,180,6,28,4,dairy,vegetarian,snack
+Cha (milk tea with sugar),চা,1 cup (180 ml),180,60,1.5,10,1.5,snack,vegetarian,breakfast|snack
+Jhal muri,ঝালমুড়ি,1 bowl (80 g),80,160,4,28,4,snack,vegan,snack
+Chotpoti,চটপটি,1 plate (200 g),200,280,10,45,6,snack,vegetarian,snack
+Fuchka,ফুচকা,6 pieces (120 g),120,200,4,28,8,snack,vegetarian,snack
+Singara,সিঙ্গারা,1 piece (60 g),60,130,2.5,15,7,snack,vegan,snack
+Jilapi,জিলাপি,50 g,50,190,1,38,4,snack,vegetarian,snack
+Rasgulla,রসগোল্লা,1 piece (40 g),40,120,2.5,25,1,snack,vegetarian,snack
+Bhapa pitha,ভাপা পিঠা,1 piece (50 g),50,100,1.5,22,1,snack,vegetarian,breakfast|snack
+Coconut water (daber pani),ডাবের পানি,1 cup (240 ml),240,46,1.7,9,0.5,fruit,vegan,snack
+Khejur (dates),খেজুর,3 pieces (25 g),25,70,0.6,19,0.1,fruit,vegan,snack
+"Kola (banana, local)",কলা,1 medium (100 g),100,90,1,23,0.3,fruit,vegan,breakfast|snack
+"Peyara (guava, fresh)",পেয়ারা,1 fruit (100 g),100,68,2.6,14,1,fruit,vegan,snack

@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome, {{ user.first_name|default:user.username }}</h1>
+    <div class="muted">{{ today|date:"l, j F Y" }} · Goal: <strong>{{ profile.get_goal_display }}</strong></div>
+  </div>
+  <div>
+    <a class="btn" href="{% url 'meal_log' %}">+ Log a meal</a>
+  </div>
+</div>
+
+<section class="grid grid-4">
+  <article class="card">
+    <h3><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.2 5 5.2 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2.2-4.2.1 1.8.9 2.7 1.9 3C10.3 8.8 10.5 6 12 3z"/></svg>Calories today</h3>
+    <div class="big">{{ eaten.calories }} <small>/ {{ targets.calories }} kcal</small></div>
+    <div class="bar {% if over %}over{% endif %}"><span style="width: {{ cal_pct }}%"></span></div>
+    {% if remaining >= 0 %}
+      <div class="muted">{{ remaining }} kcal left today</div>
+    {% else %}
+      <div class="muted">{{ remaining|cut:"-" }} kcal over your target</div>
+    {% endif %}
+    {% if burned %}<div class="hint">≈ {{ burned }} kcal burned in today's workouts</div>{% endif %}
+  </article>
+
+  <article class="card">
+    <h3><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/><path d="M12 12l-6.4 6.4"/></svg>Macros today</h3>
+    {% for m in macros %}
+      <div class="macro">
+        <div class="row"><span>{{ m.label }}</span><span>{{ m.eaten }} / {{ m.target }} g</span></div>
+        <div class="bar thin"><span style="width: {{ m.pct }}%"></span></div>
+      </div>
+    {% endfor %}
+  </article>
+
+  <article class="card">
+    <h3><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="11" width="10" height="2"/><rect x="4.8" y="6.5" width="2.6" height="11" rx="1"/><rect x="16.6" y="6.5" width="2.6" height="11" rx="1"/><rect x="2" y="9" width="2.2" height="6" rx=".8"/><rect x="19.8" y="9" width="2.2" height="6" rx=".8"/></svg>Workouts this week</h3>
+    <div class="big">{{ adherence.done }} <small>/ {{ adherence.planned }}</small></div>
+    <div class="bar"><span style="width: {{ adherence.pct }}%"></span></div>
+    <div class="muted">{{ adherence.done }} of {{ adherence.planned }} workout days done</div>
+  </article>
+
+  <article class="card">
+    <h3><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v6c0 1.7 1.3 3 3 3s3-1.3 3-3V3M8 3v18"/><path d="M18 21V3c-2.2 1.5-3.5 4-3.5 7.5V14H18"/></svg>Meals eaten today</h3>
+    <div class="big">{{ meals_today|length }} <small>meal{{ meals_today|length|pluralize }}</small></div>
+    <div class="muted">{% if meals_today %}logged today{% else %}No meals logged yet{% endif %}</div>
+  </article>
+</section>
+
+<section class="card" style="margin-bottom:1rem">
+  <div class="row" style="margin-bottom:.8rem">
+    <h2 style="margin:0"><svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="12" width="4.5" height="9" rx="1.2"/><rect x="9.75" y="3" width="4.5" height="18" rx="1.2"/><rect x="16.5" y="8" width="4.5" height="13" rx="1.2"/></svg>7-Day Nutrition</h2>
+    <div class="nutri-legend">
+      <span><i class="sw cal"></i> Calories</span>
+      <span><i class="sw pro"></i> Protein</span>
+    </div>
+  </div>
+  <div class="nutri-chart">
+    {% for d in week %}
+      <div class="nutri-day {% if d.is_today %}today{% endif %}">
+        <div class="nutri-bars">
+          <div class="nutri-bar cal {% if d.over %}over{% endif %}" style="height: {{ d.pct }}%" title="{{ d.label }}: {{ d.eaten }} kcal"></div>
+          <div class="nutri-bar pro" style="height: {{ d.protein_pct }}%" title="{{ d.label }}: {{ d.protein }} g protein"></div>
+        </div>
+        <div class="nutri-lbl">{{ d.label }}</div>
+        <div class="nutri-num cal">{% if d.future %}–{% else %}{{ d.eaten }}{% endif %}</div>
+        <div class="nutri-num pro">{% if d.future %}–{% else %}{{ d.protein }} g{% endif %}</div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:1rem" id="meal-log">
+    <div class="row"><h2 style="margin:0">Meal History</h2><a class="btn small" href="{% url 'meal_log' %}">+ Log a meal</a></div>
+    <p class="hint">Everything you have eaten today.</p>
+    {% if meals_today %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Meal</th><th>Foods</th><th class="num">kcal</th><th class="num">P</th><th class="num">C</th><th class="num">F</th></tr></thead>
+          <tbody>
+            {% for m in meals_today %}
+            <tr>
+              <td><strong>{{ m.meal.title }}</strong>{% if m.meal.name %}<br><small>{{ m.meal.get_meal_type_display }}</small>{% endif %}</td>
+              <td>{% for i in m.meal.items.all %}{{ i.food.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+              <td class="num">{{ m.totals.calories }}</td><td class="num">{{ m.totals.protein }}</td>
+              <td class="num">{{ m.totals.carbs }}</td><td class="num">{{ m.totals.fat }}</td>
+            </tr>
+            {% endfor %}
+            <tr class="sum">
+              <td><strong>Total</strong></td><td></td>
+              <td class="num"><strong>{{ eaten.calories }}</strong></td><td class="num"><strong>{{ eaten.protein }}</strong></td>
+              <td class="num"><strong>{{ eaten.carbs }}</strong></td><td class="num"><strong>{{ eaten.fat }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty">No meals logged today. Search for what you ate and save it as a meal.</div>
+    {% endif %}
+</section>
+{% endblock %}

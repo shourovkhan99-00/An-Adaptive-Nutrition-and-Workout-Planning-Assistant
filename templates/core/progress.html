@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Progress</h1>
+    <div class="muted">Goal: <strong>{{ goal_label }}</strong></div>
+  </div>
+</div>
+
+<section class="card" style="margin-bottom:1rem" id="monthly-calendar">
+  <div class="cal-head">
+    <h2 style="margin:0">Monthly Workout Calendar</h2>
+    <div class="cal-nav">
+      {% if cal.prev_url %}<a href="{{ cal.prev_url }}" aria-label="Previous month">&#8249;</a>{% endif %}
+      <span class="cal-title">{{ cal.title }}</span>
+      {% if cal.next_url %}<a href="{{ cal.next_url }}" aria-label="Next month">&#8250;</a>{% endif %}
+    </div>
+  </div>
+  <div class="cal-grid">
+    {% for name in cal.days %}<div class="cal-dow">{{ name }}</div>{% endfor %}
+    {% for week in cal.weeks %}{% for c in week %}
+      <div class="cal-day{% if not c.in_month %} out{% endif %}{% if c.status %} {{ c.status }}{% endif %}{% if c.is_today and c.in_month %} today{% endif %}"{% if c.label %} title="{{ c.label }}"{% endif %}>{{ c.day }}</div>
+    {% endfor %}{% endfor %}
+  </div>
+  <div class="cal-legend">
+    <span><i class="done"></i> Workout Completed</span>
+    <span><i class="missed"></i> Workout Missed</span>
+    <span><i class="rest"></i> Scheduled Rest Day</span>
+    <span><i class="none"></i> Upcoming Day</span>
+  </div>
+</section>
+
+<section class="card" style="margin-bottom:1rem" id="monthly-nutrition">
+  <div class="cal-head">
+    <h2 style="margin:0">Monthly Nutrition Overview</h2>
+    <div class="cal-nav">
+      {% if nut.prev_url %}<a href="{{ nut.prev_url }}" aria-label="Previous month">&#8249;</a>{% endif %}
+      <span class="cal-title">{{ nut.title }}</span>
+      {% if nut.next_url %}<a href="{{ nut.next_url }}" aria-label="Next month">&#8250;</a>{% endif %}
+    </div>
+  </div>
+  <div class="nut-legend">
+    <span><i class="cal"></i> Calories (target {{ nut.kcal_target }} kcal)</span>
+    <span><i class="pro"></i> Protein (target {{ nut.protein_target }} g)</span>
+    <span class="nut-note">Full height = 100% of the daily target</span>
+  </div>
+  <div class="nut-scroll">
+    <div class="nut-chart" style="--n: {{ nut.days|length }}">
+      {% for d in nut.days %}
+        <div class="nut-day{% if d.is_today %} today{% endif %}">
+          <div class="nut-bars">
+            {% if not d.future %}
+              <div class="nut-bar cal" style="height: {{ d.kcal_fill }}%" title="{{ d.weekday }} {{ d.day }}: {{ d.kcal }} of {{ nut.kcal_target }} kcal ({{ d.kcal_pct }}%)"></div>
+              <div class="nut-bar pro" style="height: {{ d.protein_fill }}%" title="{{ d.weekday }} {{ d.day }}: {{ d.protein }} of {{ nut.protein_target }} g protein ({{ d.protein_pct }}%)"></div>
+            {% endif %}
+          </div>
+          <div class="nut-lbl">{{ d.day }}</div>
+          <div class="nut-wd">{{ d.weekday }}</div>
+          <div class="nut-num cal">{% if d.future %}–{% else %}{{ d.kcal }}{% endif %}</div>
+          <div class="nut-num pro">{% if d.future %}–{% else %}{{ d.protein }} g{% endif %}</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
